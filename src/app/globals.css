@@ -221,3 +221,11 @@ th.lab { color: var(--muted); }
 .art .hint { margin: 4px 0 12px; }
 .art-foot { display: flex; gap: 8px; align-items: center; margin-top: auto; }
 .art-foot .d { flex: 1; color: var(--muted); }
+
+/* API page */
+.tool .panel p { margin-top: 12px; }
+.tool .panel table { margin-top: 16px; }
+.tool .tools-h { margin-top: 32px; }
+.tool .tools-h + .hint { margin-bottom: 16px; }
+.code-block { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin-top: 12px; }
+.code-block pre { flex: 1 1 280px; min-width: 0; margin: 0; padding: 10px 12px; overflow-x: auto; background: var(--bg); border: 1px solid var(--border); font: 400 13px/20px var(--mono); }

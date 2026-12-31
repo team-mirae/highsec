@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Chakra_Petch, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
+import { SITE_URL } from "@/lib/site";
 import { SiteNav } from "@/components/SiteNav";
 import "./globals.css";
 
@@ -8,11 +9,10 @@ const chakra = Chakra_Petch({ subsets: ["latin"], weight: ["600", "700"], variab
 const barlow = Barlow({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-barlow" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
-const host = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "localhost:3000";
 const description = "Free tools for EVE Online players by Inner Circle Excavations: in-game links and ship name art.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(host.startsWith("localhost") ? `http://${host}` : `https://${host}`),
+  metadataBase: new URL(SITE_URL),
   title: { default: "highsec: tools for EVE Online", template: "%s | highsec" },
   description,
   openGraph: {
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
     ],
     apple: "/brand/icx-mark-512.png",
   },
-  // Stay out of search results until this project serves highsec.dev.
-  robots: host === "highsec.dev" ? undefined : { index: false },
+  // Stay out of search results unless this deployment serves highsec.dev.
+  robots: SITE_URL === "https://highsec.dev" ? undefined : { index: false },
 };
 
 export const viewport: Viewport = { themeColor: "#000000" };

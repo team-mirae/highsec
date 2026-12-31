@@ -43,4 +43,3 @@ Then sync drafts and favourites, offering to import what is in localStorage at f
 ## Decide first
 
 - The database. A Postgres from the Vercel Marketplace would do.
-- The domain. SSO callback addresses are fixed, so move highsec.dev here before registering the production application.

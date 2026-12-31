@@ -2,6 +2,7 @@
  * Unauthenticated ESI calls, safe to make from the browser (ESI sends CORS headers).
  * Anything that needs a character's token belongs on the server: see docs/esi.md.
  */
+import { request } from "@/lib/request";
 import type { Category } from "@/lib/eve/links";
 
 const BASE = "https://esi.evetech.net";
@@ -15,7 +16,7 @@ export class EsiError extends Error {
 }
 
 async function esi<T>(path: string, body?: unknown): Promise<T> {
-  const response = await fetch(`${BASE}${path}`, {
+  const response = await request(`${BASE}${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: {
       "X-Compatibility-Date": COMPATIBILITY_DATE,
@@ -60,7 +61,7 @@ export function namesOf(ids: number[]): Promise<{ category: string; id: number; 
 
 export async function stationTypeOf(id: number): Promise<number> {
   // Sent with COMPATIBILITY_DATE, this route answered "Page not found" (checked 1 January 2027).
-  const response = await fetch(`${BASE}/latest/universe/stations/${id}/`);
+  const response = await request(`${BASE}/latest/universe/stations/${id}/`);
   if (!response.ok) throw new EsiError(response.status);
   return (await response.json()).type_id;
 }

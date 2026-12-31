@@ -7,6 +7,9 @@
  * preview shows what the game would.
  */
 
+/** ESI's limit for a mail body. Tags count towards it. */
+export const MAIL_MAX = 10_000;
+
 export interface RunStyle {
   bold?: boolean;
   italic?: boolean;

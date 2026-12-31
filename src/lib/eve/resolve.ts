@@ -1,3 +1,4 @@
+import { request } from "@/lib/request";
 import { type Entity, EsiError, findByName, namesOf, stationTypeOf } from "@/lib/esi/public";
 import { CATEGORY_LABELS, parseReference, showinfo } from "./links";
 
@@ -24,7 +25,7 @@ interface ZkillEntry {
 }
 
 async function resolveKillmail(id: number): Promise<Candidate[]> {
-  const response = await fetch(`https://zkillboard.com/api/killID/${id}/`);
+  const response = await request(`https://zkillboard.com/api/killID/${id}/`);
   if (!response.ok) throw new Error("zKillboard didn't answer. Try again in a minute.");
   const [kill] = (await response.json()) as ZkillEntry[];
   if (!kill) return [];
@@ -72,7 +73,9 @@ export async function resolveInput(input: string): Promise<Candidate[]> {
       if (error.status === 404) return [];
       throw new Error(`EVE's API returned an error (${error.status}). Try again in a minute.`);
     }
-    if (error instanceof TypeError) throw new Error("Couldn't reach the lookup service. Check your connection.");
+    if (error instanceof TypeError || (error instanceof DOMException && error.name === "TimeoutError")) {
+      throw new Error("Couldn't reach the lookup service. Try again in a minute.");
+    }
     throw error;
   }
 }

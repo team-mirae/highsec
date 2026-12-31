@@ -6,7 +6,7 @@ export const metadata: Metadata = {
     "Inner Circle Excavations (ICX) is an EVE Online alliance of miners, moon drillers and builders in high-security space.",
 };
 
-// Ported from highsec.dev. Figures are dated in the note at the end of the page.
+// Figures are dated in the note at the end of the page.
 export default function AboutPage() {
   return (
     <main id="main">

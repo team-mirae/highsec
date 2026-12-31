@@ -1,0 +1,133 @@
+import { z } from "zod";
+import { FRAMES, SHIP_NAME_MAX, TEXT_ARTS } from "@/data/textarts";
+import { describePayload } from "@/lib/eve/links";
+import { MAIL_MAX, escapeText, gradientMarkup, linkMarkup, parseMarkup } from "@/lib/eve/markup";
+import { resolveInput } from "@/lib/eve/resolve";
+
+interface Definition<S extends z.ZodObject> {
+  /** Used as the MCP tool name and the REST path. */
+  name: string;
+  title: string;
+  description: string;
+  /** Strings only, so the same schema reads a query string. */
+  input: S;
+  example: Record<string, string>;
+  /** What comes back, for the docs page. */
+  returns: string;
+  /** Calls ESI or zKillboard. */
+  isLookup?: boolean;
+  run: (input: z.infer<S>) => object | Promise<object>;
+}
+
+export type Tool = Omit<Definition<z.ZodObject>, "run"> & {
+  /** Throws a ZodError on bad input. */
+  run: (input: unknown) => Promise<object>;
+};
+
+function tool<S extends z.ZodObject>(definition: Definition<S>): Tool {
+  return { ...definition, run: async (input) => definition.run(definition.input.parse(input)) };
+}
+
+const GROUPS = TEXT_ARTS.map((group) => group.id);
+
+const hex = z.string().regex(/^#[0-9a-f]{6}$/i, "Use a colour such as #ffc800");
+
+export const TOOLS: Tool[] = [
+  tool({
+    name: "find_link",
+    title: "Find an EVE link",
+    description:
+      "Turns a name or web address into a clickable in-game EVE link. Takes the full name of a system, station, character, corporation, alliance or item, or an address from zKillboard, EveWho, DOTLAN or EVE Ref. Names must match in full. One name can match several things.",
+    input: z.object({
+      q: z.string().trim().min(1).max(500).describe("Full name or web address"),
+      label: z.string().trim().min(1).max(200).optional().describe("Link text. Defaults to the name found"),
+    }),
+    example: { q: "Jita" },
+    returns: "results: a list of type, label, payload and markup. Paste the markup into EVE. The list is empty if nothing matches.",
+    isLookup: true,
+    run: async ({ q, label }) => ({
+      results: (await resolveInput(q)).map((found) => ({
+        ...found,
+        label: label ?? found.label,
+        markup: linkMarkup(found.payload, label ?? found.label),
+      })),
+    }),
+  }),
+  tool({
+    name: "check_markup",
+    title: "Check EVE text",
+    description:
+      "Reads EVE text markup, such as a mail, bio or MOTD copied from the game. Returns its plain text, its links, and warnings about anything the game would drop.",
+    input: z.object({
+      text: z.string().min(1).max(20_000).describe("EVE markup"),
+    }),
+    example: { text: "Meet in <url=showinfo:5//30000142>Jita</url>" },
+    returns: `text, links (type, label and payload), warnings, length with tags included, and fitsMail, which is true up to ${MAIL_MAX.toLocaleString("en")} characters.`,
+    run: ({ text }) => {
+      const { runs, links, warnings } = parseMarkup(text);
+      return {
+        text: runs.map((run) => (run.type === "break" ? "\n" : run.text)).join(""),
+        links: links.map(({ payload, label }) => ({ type: describePayload(payload), label, payload })),
+        warnings,
+        length: text.length,
+        fitsMail: text.length <= MAIL_MAX,
+      };
+    },
+  }),
+  tool({
+    name: "gradient_text",
+    title: "Colour text with a gradient",
+    description:
+      "Fades plain text from one colour to another, as EVE markup. Give both colours the same value for a single colour. Each letter gets its own tag, so the result is much longer than the text.",
+    input: z.object({
+      text: z.string().min(1).max(500).describe("Plain text, without tags"),
+      from: hex.describe("First colour, such as #ffc800"),
+      to: hex.describe("Last colour, such as #ff4d4d"),
+    }),
+    example: { text: "Fly safe", from: "#ffc800", to: "#ff4d4d" },
+    returns: "markup and its length.",
+    run: ({ text, from, to }) => {
+      const markup = gradientMarkup(escapeText(text), from, to);
+      return { markup, length: markup.length };
+    },
+  }),
+  tool({
+    name: "search_textarts",
+    title: "Search ship names",
+    description: `Searches the TextArts library of decorative ship names, all within ${SHIP_NAME_MAX} characters. Leave both fields out to get the whole library.`,
+    input: z.object({
+      q: z.string().trim().max(100).optional().describe("Text or English meaning, such as moon"),
+      group: z.enum(GROUPS).optional().describe(`One of ${GROUPS.join(", ")}`),
+    }),
+    example: { q: "moon" },
+    returns: "results: a list of text, meaning, group and length.",
+    run: ({ q = "", group }) => ({
+      results: TEXT_ARTS.filter(({ id }) => !group || id === group).flatMap(({ id, label, items }) =>
+        items
+          .filter((item) => `${item.text} ${item.gloss} ${label}`.toLowerCase().includes(q.toLowerCase()))
+          .map((item) => ({ text: item.text, meaning: item.gloss, group: id, length: item.text.length })),
+      ),
+    }),
+  }),
+  tool({
+    name: "frame_ship_name",
+    title: "Frame a ship name",
+    description: `Puts a ship name inside each TextArts frame and returns the ones within ${SHIP_NAME_MAX} characters.`,
+    input: z.object({
+      name: z
+        .string()
+        .trim()
+        .min(1)
+        .max(SHIP_NAME_MAX)
+        .regex(/^[^<>]*$/, "EVE reads < and > as formatting, so leave them out")
+        .describe("Ship name, without < or >"),
+    }),
+    example: { name: "Rorqual One" },
+    returns: "results: a list of text and length.",
+    run: ({ name }) => ({
+      results: FRAMES.map(([before, after]) => before + name + after)
+        .filter((text) => text.length <= SHIP_NAME_MAX)
+        .map((text) => ({ text, length: text.length })),
+    }),
+  }),
+];

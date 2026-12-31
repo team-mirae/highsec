@@ -3,13 +3,11 @@
 import { type FormEvent, useMemo, useRef, useState } from "react";
 import { CopyButton } from "@/components/CopyButton";
 import { describePayload } from "@/lib/eve/links";
-import { colorTag, gradientMarkup, linkMarkup, parseMarkup, unescapeText } from "@/lib/eve/markup";
+import { MAIL_MAX, colorTag, gradientMarkup, linkMarkup, parseMarkup, unescapeText } from "@/lib/eve/markup";
 import { type Candidate, resolveInput } from "@/lib/eve/resolve";
 import { isString, useStored } from "@/lib/storage";
 import { EvePreview } from "./EvePreview";
 
-/** ESI's limit for a mail body. Tags count towards it. */
-const MAIL_MAX = 10_000;
 const SIZES = [10, 12, 14, 18, 24, 30];
 const SWATCHES: [name: string, hex: string][] = [
   ["White", "#ffffff"],

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   ["/linktools", "LinkTools"],
   ["/textarts", "TextArts"],
+  ["/api", "API"],
   ["/about", "About"],
 ] as const;
 
