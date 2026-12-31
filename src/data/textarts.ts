@@ -1,0 +1,201 @@
+/** The longest ship name EVE accepts. */
+export const SHIP_NAME_MAX = 32;
+
+export interface TextArt {
+  text: string;
+  /** English meaning, or a short description. */
+  gloss: string;
+}
+
+export interface TextArtGroup {
+  id: string;
+  label: string;
+  /** BCP 47 tag, so browsers pick the right glyphs. */
+  lang?: string;
+  items: TextArt[];
+}
+
+const group = (id: string, label: string, lang: string | undefined, items: [string, string][]): TextArtGroup => ({
+  id,
+  label,
+  lang,
+  items: items.map(([text, gloss]) => ({ text, gloss })),
+});
+
+// Rules, enforced by textarts.test.ts: at most 32 UTF-16 units, no emoji or other
+// astral characters, and no < or >, which EVE reads as markup.
+export const TEXT_ARTS: TextArtGroup[] = [
+  group("korean", "Korean", "ko", [
+    ["채굴 중", "Mining in progress"],
+    ["퇴근하고 싶다", "I want to clock out"],
+    ["건들지 마시오", "Do not touch"],
+    ["초보운전", "New driver"],
+    ["아기가 타고 있어요", "Baby on board"],
+    ["안전제일", "Safety first"],
+    ["돌 캐는 기계", "Rock-digging machine"],
+    ["달 캐러 갑니다", "Off to mine a moon"],
+    ["【 출입금지 】", "No entry"],
+    ["《 은하 광업소 》", "Galactic Mining Office"],
+    ["★ 대박 ★", "Jackpot"],
+    ["금일 휴업", "Closed today"],
+    ["월급 루팡", "Paid to do nothing"],
+    ["빈 배입니다", "This ship is empty"],
+    ["ㅋㅋㅋㅋㅋㅋㅋㅋ", "Hahahaha"],
+    ["ㅇㅅㅇ", "Blank stare"],
+  ]),
+  group("kana", "Japanese kana", "ja", [
+    ["ほりほり", "Dig dig"],
+    ["のんびりさいくつ", "Leisurely mining"],
+    ["おつかれさま", "Good work today"],
+    ["もぐもぐタイム", "Snack time"],
+    ["ゆっくりしていってね！", "Take it easy!"],
+    ["ただいまさいくつちゅう", "Now mining"],
+    ["ねむい", "Sleepy"],
+    ["にゃーん", "Meow"],
+    ["ドリルはロマン", "Drills are romance"],
+    ["アステロイド", "Asteroid"],
+    ["カニカニカニ", "Crab crab crab"],
+    ["ゴゴゴゴゴゴ", "Menacing rumble"],
+    ["ドドドドドド", "Thundering"],
+    ["ワクワク", "Excited"],
+  ]),
+  group("kanji", "Japanese kanji", "ja", [
+    ["採掘中", "Mining"],
+    ["安全第一", "Safety first"],
+    ["【 工事中 】", "Under construction"],
+    ["立入禁止", "Keep out"],
+    ["一石二鳥", "Two birds with one stone"],
+    ["七転八起", "Fall seven times, rise eight"],
+    ["千客万来", "Customers in crowds"],
+    ["商売繁盛", "Prosperous business"],
+    ["銀河鉱業", "Galactic Mining"],
+    ["豆腐配達中", "Delivering tofu"],
+    ["空荷です", "Running empty"],
+    ["働きたくない", "I don't want to work"],
+    ["《 月光採掘団 》", "Moonlight Mining Crew"],
+  ]),
+  group("chinese", "Chinese", "zh-Hans", [
+    ["挖矿中", "Mining"],
+    ["一路平安", "Safe travels"],
+    ["恭喜发财", "Wishing you prosperity"],
+    ["生意兴隆", "May business thrive"],
+    ["星辰大海", "The stars and the sea"],
+    ["小心轻放", "Handle with care"],
+    ["『 满载而归 』", "Home with a full hold"],
+  ]),
+  group("hebrew", "Hebrew", "he", [
+    ["שלום", "Peace, hello"],
+    ["יאללה", "Let's go"],
+    ["אבק כוכבים", "Stardust"],
+    ["ירח מלא", "Full moon"],
+    ["לא לגעת", "Do not touch"],
+    ["בדרך הביתה", "On the way home"],
+    ["לאט אבל בטוח", "Slowly but surely"],
+    ["יהיה בסדר", "It'll be fine"],
+    ["זהירות", "Caution"],
+    ["מזל טוב", "Congratulations"],
+  ]),
+  group("cyrillic", "Cyrillic", "ru", [
+    ["Поехали!", "Let's go!"],
+    ["Шахтёр", "Miner"],
+    ["Луна наша", "The moon is ours"],
+    ["Звёздная пыль", "Stardust"],
+    ["Осторожно, руда", "Caution, ore"],
+    ["Не влезай, убьёт!", "Keep out, it will kill you"],
+    ["Тише едешь — дальше будешь", "Go slower, get further"],
+    ["Не кантовать", "Do not tip"],
+    ["Медведь на борту", "Bear on board"],
+    ["Перерыв на чай", "Tea break"],
+    ["Всё будет хорошо", "All will be well"],
+    ["★ КОСМОС ★", "Space"],
+    ["Зоряний шахтар", "Star miner (Ukrainian)"],
+    ["Все буде добре", "All will be well (Ukrainian)"],
+  ]),
+  group("greek", "Greek", "el", [
+    ["Αργοναύτης", "Argonaut"],
+    ["ΕΥΡΗΚΑ!", "I have found it!"],
+    ["Σιγά σιγά", "Slowly, slowly"],
+    ["Αστρόσκονη", "Stardust"],
+    ["Πάντα ῥεῖ", "Everything flows"],
+    ["Μολὼν λαβέ", "Come and take them"],
+    ["Γνῶθι σεαυτόν", "Know thyself"],
+  ]),
+  group("more", "More scripts", undefined, [
+    ["يلا", "Let's go (Arabic)"],
+    ["غبار النجوم", "Stardust (Arabic)"],
+    ["على مهلك", "Take your time (Arabic)"],
+    ["नमस्ते", "Greetings (Hindi)"],
+    ["चलो", "Let's go (Hindi)"],
+    ["สวัสดี", "Hello (Thai)"],
+    ["ใจเย็นๆ", "Keep calm (Thai)"],
+    ["გამარჯობა", "Hello (Georgian)"],
+    ["მთვარე", "Moon (Georgian)"],
+    ["Բարև", "Hello (Armenian)"],
+    ["Լուսին", "Moon (Armenian)"],
+    ["ᛗᛁᚾᛖᚱ", "MINER in Elder Futhark runes"],
+    ["ᛞᚱᛁᛚᛚ", "DRILL in Elder Futhark runes"],
+  ]),
+  group("frames", "Frames", undefined, [
+    ["▓▒░ CARGO ░▒▓", "Shaded blocks"],
+    ["◢◤◢◤ HAZARD ◢◤◢◤", "Hazard stripes"],
+    ["╠══ DOCKED ══╣", "Double rails"],
+    ["━━━━ HAULER ━━━━", "Heavy lines"],
+    ["◆◇◆ ORE ◆◇◆", "Diamonds"],
+    ["☾ MOON DRILL ☽", "Crescents"],
+    ["«« ORCA »»", "Chevrons"],
+    ["►►► EXPRESS ►►►", "Arrows"],
+    ["【 ICX MINING 】", "Lenticular brackets"],
+    ["·•●• ROCKS •●•·", "Growing dots"],
+    ["☆彡 LUCKY ミ☆", "Shooting stars"],
+    ["▌│█║ 0.5 ║█│▌", "Barcode"],
+  ]),
+  group("patterns", "Patterns", undefined, [
+    ["▁▂▃▅▆▇█▇▆▅▃▂▁", "Wave"],
+    ["▁▂▁▃▇▂▁▂▁▃▇▂▁", "Heartbeat"],
+    ["[■■■■■■■□□□] 70%", "Progress bar"],
+    ["░░▒▒▓▓██▓▓▒▒░░", "Fade"],
+    ["◯──◯──◯──◯", "Chain"],
+    ["═══■■■■►", "Drill bit"],
+    ["◢◤◢◤◢◤◢◤◢◤", "Stripes"],
+    ["★☆★☆★☆★☆", "Stars"],
+    ["♪ ♫ ♪ ♫ ♪", "Music"],
+    ["♠ ♥ ♦ ♣", "Card suits"],
+    ["┣▇▇▇═─", "Syringe"],
+    ["▬▬ι═══════─", "Sword"],
+  ]),
+  group("faces", "Faces", undefined, [
+    ["¯\\_(ツ)_/¯", "Shrug"],
+    ["(・ω・)", "Neutral"],
+    ["(´・ω・｀)", "Dejected"],
+    ["ヽ(´ー｀)ノ", "Carefree"],
+    ["( ˘ω˘ ) zzz", "Asleep at the belt"],
+    ["(⌐■_■)", "Sunglasses"],
+    ["ಠ_ಠ", "Disapproval"],
+    ["ʕ•ᴥ•ʔ", "Bear"],
+    ["(=^･ω･^=)", "Cat"],
+    ["(づ｡◕‿‿◕｡)づ", "Hug"],
+    ["(╯°□°)╯︵ ┻━┻", "Table flip"],
+    ["┬─┬ノ( º _ ºノ)", "Table put back"],
+    ["(\\/)(°,,,°)(\\/)", "Crab"],
+    ["ε=ε=ε=┌(;￣▽￣)┘", "Running away"],
+  ]),
+];
+
+/** Wrapped around the visitor's own text by the name builder. */
+export const FRAMES: [before: string, after: string][] = [
+  ["", ""],
+  ["★ ", " ★"],
+  ["【 ", " 】"],
+  ["《 ", " 》"],
+  ["『 ", " 』"],
+  ["◆◇ ", " ◇◆"],
+  ["▓▒░ ", " ░▒▓"],
+  ["━━ ", " ━━"],
+  ["╠══ ", " ══╣"],
+  ["◢◤ ", " ◢◤"],
+  ["«« ", " »»"],
+  ["►► ", " ►►"],
+  ["☾ ", " ☽"],
+  ["☆彡 ", " ミ☆"],
+  ["·•● ", " ●•·"],
+];
