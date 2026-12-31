@@ -3,7 +3,7 @@
 Tools for EVE Online players, by Inner Circle Excavations `<ICX>`.
 
 - **LinkTools** (`/linktools`): write mails, bios and MOTDs with in-game links, colours and sizes. It also reads text copied from EVE and turns zKillboard, EveWho, DOTLAN and EVE Ref addresses into EVE links.
-- **TextArts** (`/textarts`): ship names in many scripts, plus frames, patterns and faces, all within 32 characters.
+- **TextArts** (`/textarts`): frames, patterns and faces for ship names, all within 32 characters.
 - **API** (`/api`): the same tools over REST (`/api/v1/<tool>`) and MCP (`/api/mcp`). No key needed.
 - **About** (`/about`): the alliance and how to join.
 

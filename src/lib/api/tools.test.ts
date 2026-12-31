@@ -44,9 +44,9 @@ test("check_markup reads text, links and warnings", async () => {
 });
 
 test("search_textarts filters by group, and frames stay within the limit", async () => {
-  const { results } = await (await get("search_textarts", { group: "korean" })).json();
+  const { results } = await (await get("search_textarts", { group: "faces" })).json();
   expect(results.length).toBeGreaterThan(0);
-  expect(results.every((item: { group: string }) => item.group === "korean")).toBe(true);
+  expect(results.every((item: { group: string }) => item.group === "faces")).toBe(true);
   const framed = await (await get("frame_ship_name", { name: "x".repeat(28) })).json();
   expect(framed.results.every((item: { length: number }) => item.length <= 32)).toBe(true);
 });

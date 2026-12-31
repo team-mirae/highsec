@@ -107,7 +107,7 @@ export function TextArts() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by meaning, such as moon"
+            placeholder="Search, such as stars"
           />
         </label>
         <div className="toolbar" role="group" aria-label="Show">
@@ -135,7 +135,7 @@ export function TextArts() {
           <h2 id={`g-${g.id}`}>{g.label}</h2>
           <ul className="arts">
             {g.items.map((item) => (
-              <Art key={item.text} item={item} lang={g.lang} starred={favourites.includes(item.text)} onToggle={toggle} />
+              <Art key={item.text} item={item} starred={favourites.includes(item.text)} onToggle={toggle} />
             ))}
           </ul>
         </section>
@@ -147,15 +147,14 @@ export function TextArts() {
   );
 }
 
-function Art({ item, lang, starred, onToggle }: {
+function Art({ item, starred, onToggle }: {
   item: TextArt;
-  lang?: string;
   starred: boolean;
   onToggle: (text: string) => void;
 }) {
   return (
     <li className="art">
-      <p className="art-text"><bdi lang={lang}>{item.text}</bdi></p>
+      <p className="art-text"><bdi>{item.text}</bdi></p>
       <p className="hint">{item.gloss}</p>
       <div className="art-foot">
         <span className="d">{item.text.length}/{SHIP_NAME_MAX}</span>

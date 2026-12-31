@@ -29,7 +29,7 @@ export default function Home() {
             <article className="card">
               <div className="card-hd"><h2>TextArts</h2></div>
               <p>
-                Ship names in Korean, Japanese, Hebrew, Cyrillic and more, plus frames, patterns and faces. Every one
+                Symbols for ship names: frames, patterns and faces. Every one
                 fits in 32 characters.
               </p>
               <div className="actions"><Link className="btn btn-primary" href="/textarts">Open TextArts</Link></div>

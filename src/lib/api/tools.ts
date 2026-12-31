@@ -93,13 +93,13 @@ export const TOOLS: Tool[] = [
   }),
   tool({
     name: "search_textarts",
-    title: "Search ship names",
-    description: `Searches the TextArts library of decorative ship names, all within ${SHIP_NAME_MAX} characters. Leave both fields out to get the whole library.`,
+    title: "Search ship name symbols",
+    description: `Searches the TextArts library of symbols for ship names (frames, patterns and faces), all within ${SHIP_NAME_MAX} characters. Leave both fields out to get the whole library.`,
     input: z.object({
-      q: z.string().trim().max(100).optional().describe("Text or English meaning, such as moon"),
+      q: z.string().trim().max(100).optional().describe("Text or description, such as stars"),
       group: z.enum(GROUPS).optional().describe(`One of ${GROUPS.join(", ")}`),
     }),
-    example: { q: "moon" },
+    example: { q: "stars" },
     returns: "results: a list of text, meaning, group and length.",
     run: ({ q = "", group }) => ({
       results: TEXT_ARTS.filter(({ id }) => !group || id === group).flatMap(({ id, label, items }) =>

@@ -4,14 +4,14 @@ import { TextArts } from "./TextArts";
 
 export const metadata: Metadata = {
   title: "TextArts",
-  description: "Ship names and text art for EVE Online in many scripts, all within 32 characters.",
+  description: "Symbols for EVE Online ship names: frames, patterns and faces, all within 32 characters.",
 };
 
 export default function TextArtsPage() {
   return (
     <main id="main" className="wrap tool">
       <h1>TextArts</h1>
-      <p className="lede">Ship names in many scripts, all within {SHIP_NAME_MAX} characters.</p>
+      <p className="lede">Frames, patterns and faces for ship names, all within {SHIP_NAME_MAX} characters.</p>
       <TextArts />
     </main>
   );
