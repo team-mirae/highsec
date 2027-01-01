@@ -61,6 +61,8 @@ export interface Load {
   to: System;
   volume: number;
   collateral: number;
+  /** False if it has to go in one contract. */
+  canSplit: boolean;
 }
 
 export interface Quote {
@@ -91,7 +93,25 @@ function collateralMultiplier(collateral: number, { from, to }: Load): number {
   return collateral <= included ? 1 : collateral <= 3_000_000_000 ? 2 : 4;
 }
 
-/** Splits a load into equal contracts: as few as fit, plus `extra`. */
+/** Why a load that can't be split won't go in one contract, if it won't. */
+export function splitProblem(load: Load, tier: Tier = autoTier(load.volume)): string | undefined {
+  if (load.canSplit) return undefined;
+  const { name, max } = SHIPS[tier];
+  if (load.volume > max) {
+    return `One ${name} contract holds up to ${max.toLocaleString("en-US")} m³, so this load has to be split${
+      load.volume <= SHIPS.freighter.max ? " or go by freighter" : ""
+    }.`;
+  }
+  if (load.collateral > CONTRACT_COLLATERAL_MAX) {
+    return `One contract carries up to ${CONTRACT_COLLATERAL_MAX / 1e9}b collateral, so this load has to be split.`;
+  }
+  return undefined;
+}
+
+/**
+ * Splits a load into equal contracts: as few as fit, plus `extra`.
+ * Check splitProblem first if the load can't be split.
+ */
 export function quote(load: Load, tier: Tier = autoTier(load.volume), extra = 0): Quote {
   const ship = SHIPS[tier];
   const contracts =
@@ -107,12 +127,13 @@ export function quote(load: Load, tier: Tier = autoTier(load.volume), extra = 0)
   return { tier, jumps, contracts, volume, collateral, base, multiplier, steps, overage, fee, total: fee * contracts };
 }
 
-/** A cheaper ship or split for the same load, if there is one. */
+/** A cheaper ship, or split if the load can be split, if there is one. */
 export function cheaperQuote(load: Load, than: Quote): Quote | undefined {
   let best = than;
   for (const tier of TIERS) {
     for (let extra = 0; extra <= EXTRA_CONTRACTS; extra++) {
       const option = quote(load, tier, extra);
+      if (!load.canSplit && option.contracts > 1) break;
       if (option.total < best.total - 1) best = option;
     }
   }

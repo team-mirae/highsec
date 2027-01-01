@@ -55,6 +55,11 @@ test("hauling_fee prices a load and offers a cheaper split", async () => {
   const body = await (await get("hauling_fee", { from: "Jita", to: "Usi", volume: "750,000", collateral: "1.2b" })).json();
   expect(body).toMatchObject({ ship: "Freighter", contracts: 1, totalReward: 34_500_000, jumps: 8, collateralMultiplier: 2 });
   expect(body.cheaper).toMatchObject({ contracts: 2, totalReward: 32_000_000 });
+  const whole = { from: "Jita", to: "Usi", volume: "750,000", collateral: "1.2b", split: "no" };
+  expect(await (await get("hauling_fee", whole)).json()).toMatchObject({ contracts: 1, cheaper: null });
+  const tooBig = await get("hauling_fee", { ...whole, volume: "1,000,001" });
+  expect(tooBig.status).toBe(400);
+  expect((await tooBig.json()).error).toContain("split: One Freighter contract holds");
   const same = await get("hauling_fee", { from: "Usi", to: "Usi", volume: "1" });
   expect(same.status).toBe(400);
   expect((await same.json()).error).toContain("to: Choose a different system");

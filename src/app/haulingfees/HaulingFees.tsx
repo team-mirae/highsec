@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { CopyButton } from "@/components/CopyButton";
 import {
   LANES, MODES, RATES, SECURITY, SHIPS, SYSTEMS, TIERS, autoTier, basePrice, cheaperQuote, isCollateral, isVolume,
-  parseAmount, quote, routeBetween, type Load, type Mode, type Quote, type System, type Tier,
+  parseAmount, quote, routeBetween, splitProblem, type Load, type Mode, type Quote, type System, type Tier,
 } from "@/lib/eve/hauling";
 
 const MODE_NAMES: Record<Mode, string> = { internal: "Internal", public: "Public" };
@@ -29,12 +29,14 @@ export function HaulingFees() {
   const [volumeText, setVolumeText] = useState("500,000");
   const [collateralText, setCollateralText] = useState("900m");
   const [ship, setShip] = useState<Tier | "auto">("auto");
+  const [canSplit, setCanSplit] = useState(true);
 
   const volume = parseAmount(volumeText);
   const collateral = collateralText.trim() ? parseAmount(collateralText) : 0;
-  const load: Load = { mode, from, to, volume, collateral };
-  const result =
-    isVolume(volume) && isCollateral(collateral) ? quote(load, ship === "auto" ? autoTier(volume) : ship) : undefined;
+  const load: Load = { mode, from, to, volume, collateral, canSplit };
+  const tier = ship === "auto" ? autoTier(volume) : ship;
+  const isValid = isVolume(volume) && isCollateral(collateral);
+  const problem = isValid ? splitProblem(load, tier) : "Check the load to see its reward.";
 
   // Choosing the system at the other end swaps the two.
   const setFrom = (next: System) => setLane([next, next === to ? from : to]);
@@ -82,11 +84,21 @@ export function HaulingFees() {
             options={[["auto", "Auto"], ...TIERS.map((id) => [id, SHIPS[id].name] as const)]}
             onChange={setShip}
           />
+          <Choice
+            label="Splitting"
+            value={canSplit ? "yes" : "no"}
+            options={[["yes", "Can be split"], ["no", "Cannot be split"]]}
+            onChange={(next) => setCanSplit(next === "yes")}
+          />
         </section>
 
         <section className="panel" aria-labelledby="reward-h">
           <h2 id="reward-h">Reward</h2>
-          {result ? <Result load={load} result={result} /> : <p className="hint">Check the load to see its reward.</p>}
+          {problem ? (
+            <p className={isValid ? "warn" : "hint"} role="status">{problem}</p>
+          ) : (
+            <Result load={load} result={quote(load, tier)} />
+          )}
         </section>
       </div>
 

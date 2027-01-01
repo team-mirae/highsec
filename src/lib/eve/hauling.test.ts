@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
 import {
-  LANES, MODES, TIERS, basePrice, cheaperQuote, parseAmount, quote, routeBetween, type Load,
+  LANES, MODES, TIERS, basePrice, cheaperQuote, parseAmount, quote, routeBetween, splitProblem, type Load,
 } from "./hauling";
 
 const M = 1e6;
 const B = 1e9;
 const load = (over: Partial<Load> = {}): Load => ({
-  mode: "internal", from: "Jita", to: "Saikanen", volume: 50_000, collateral: 0, ...over,
+  mode: "internal", from: "Jita", to: "Saikanen", volume: 50_000, collateral: 0, canSplit: true, ...over,
 });
 
 test("the worked example: 750,000 m³ and 1.2b from Jita to Usi", () => {
@@ -76,6 +76,22 @@ test("the cheaper tip finds a better split or ship, and is quiet otherwise", () 
   const small = load({ volume: 70_000 });
   expect(cheaperQuote(small, quote(small))).toMatchObject({ tier: "dst", contracts: 2, total: 7 * M });
   expect(cheaperQuote(load(), quote(load()))).toBeUndefined();
+});
+
+test("a load that can't be split has to fit one contract", () => {
+  const whole = (over: Partial<Load>) => load({ canSplit: false, ...over });
+  expect(splitProblem(whole({ volume: 1_000_000, collateral: 5 * B }))).toBeUndefined();
+  expect(splitProblem(whole({ volume: 1_000_001 }))).toMatch(/1,000,000 m³, so this load has to be split\.$/);
+  expect(splitProblem(whole({ volume: 62_501 }), "dst")).toContain("62,500 m³, so this load has to be split or go by freighter");
+  expect(splitProblem(whole({ collateral: 5 * B + 1 }))).toContain("5b collateral");
+  expect(splitProblem(load({ volume: 2_000_000, collateral: 9 * B }))).toBeUndefined();
+});
+
+test("the cheaper tip never splits a load that can't be split", () => {
+  const risky = load({ volume: 500_000, collateral: 3 * B + 2, canSplit: false });
+  expect(cheaperQuote(risky, quote(risky))).toBeUndefined();
+  const small = load({ canSplit: false });
+  expect(cheaperQuote(small, quote(small, "freighter"))).toMatchObject({ tier: "dst", contracts: 1 });
 });
 
 test.each([
