@@ -158,7 +158,7 @@ export default function AboutPage() {
             </ul>
             <dl className="ch">
               <div><dt className="lab">In-game channel</dt><dd>Far Signal Union Lobby</dd></div>
-              <div><dt className="lab">Discord</dt><dd><a href="https://discord.gg/rgpVHNJxG" rel="noopener">discord.gg/rgpVHNJxG</a></dd></div>
+              <div><dt className="lab">Discord</dt><dd><a href="https://discord.gg/dueguENfSm" rel="noopener">discord.gg/dueguENfSm</a></dd></div>
             </dl>
           </div>
         </div>
