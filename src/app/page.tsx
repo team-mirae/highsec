@@ -34,6 +34,13 @@ export default function Home() {
               </p>
               <div className="actions"><Link className="btn btn-primary" href="/textarts">Open TextArts</Link></div>
             </article>
+            <article className="card">
+              <div className="card-hd"><h2>HaulingFees</h2></div>
+              <p>
+                The reward for an ICX courier contract between Jita, Saikanen and Usi, by DST or freighter.
+              </p>
+              <div className="actions"><Link className="btn btn-primary" href="/haulingfees">Open HaulingFees</Link></div>
+            </article>
           </div>
           <div className="also">
             <p className="lab">The alliance</p>

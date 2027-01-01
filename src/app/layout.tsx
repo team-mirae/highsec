@@ -9,7 +9,7 @@ const chakra = Chakra_Petch({ subsets: ["latin"], weight: ["600", "700"], variab
 const barlow = Barlow({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-barlow" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
-const description = "Free tools for EVE Online players by Inner Circle Excavations: in-game links and ship name art.";
+const description = "Free tools for EVE Online players by Inner Circle Excavations: in-game links, ship name art and hauling fees.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

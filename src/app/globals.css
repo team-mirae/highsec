@@ -166,7 +166,7 @@ th.lab { color: var(--muted); }
 .card .actions { margin: 8px 0 0; }
 .also-text { margin: 8px 0 0; }
 @media (max-width: 480px) {
-  .nav nav { gap: 14px; }
+  .nav nav { flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; }
   .nav nav a { font-size: 13px; letter-spacing: .02em; }
 }
 
@@ -234,3 +234,38 @@ th.lab { color: var(--muted); }
 .tool .tools-h + .hint { margin-bottom: 16px; }
 .code-block { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin-top: 12px; }
 .code-block pre { flex: 1 1 280px; min-width: 0; margin: 0; padding: 10px 12px; overflow-x: auto; background: var(--bg); border: 1px solid var(--border); font: 400 13px/20px var(--mono); }
+
+/* HaulingFees */
+.fees-form { display: grid; gap: 16px; }
+.fees-form h2 { margin-bottom: 0; }
+.tool .fees-form .hint, .tool .fees-form .warn { margin-top: -12px; }
+.field { display: block; margin-bottom: 6px; font-weight: 600; }
+.choice { display: flex; }
+.tool .choice .btn { flex: 1; justify-content: center; min-height: 44px; margin-left: -1px; }
+.tool .choice .btn:first-child { margin-left: 0; }
+.choice .btn:focus-visible { position: relative; }
+.tool .panel .fee { margin: 4px 0 0; font: 700 clamp(36px, 6vw, 52px)/1.1 var(--display); overflow-wrap: anywhere; }
+.panel td { font-variant-numeric: tabular-nums; }
+.split .panel table th { width: 65%; background: none; font-weight: 400; color: var(--muted); }
+.split .panel table td { text-align: right; font-weight: 600; }
+.tool .panel .cheaper { padding: 10px 14px; background: var(--highlight); color: var(--bg); }
+.fee-copy { margin-top: 20px; }
+.route { list-style: none; margin: 20px 0 0; padding: 0; display: flex; }
+.route li { position: relative; flex: 1; padding-top: 24px; text-align: center; font-size: 14px; line-height: 20px; }
+.route li::before { content: ""; position: absolute; z-index: 1; top: 0; left: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 4px solid var(--blue); }
+.route li + li::after { content: ""; position: absolute; top: 6px; left: calc(-50% + 8px); width: calc(100% - 16px); height: 4px; background: var(--blue); }
+.route li:first-child, .route li:last-child { font-weight: 600; }
+.route li:first-child::before, .route li:last-child::before { background: var(--highlight); border-color: var(--highlight); }
+.route .d { display: block; color: var(--muted); }
+.rates th:not(:first-child), .rates td { width: 31%; text-align: right; }
+.rates thead th { vertical-align: bottom; }
+.rates .hint { display: block; margin: 0; font-weight: 400; }
+.rates td { font-weight: 600; }
+.rules { margin: 16px 0 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch; }
+@media (max-width: 720px) {
+  .route { display: block; }
+  .route li { padding: 0 0 14px 32px; text-align: left; }
+  .route li::before { top: 2px; left: 0; }
+  .route li + li::after { top: -16px; left: 6px; width: 4px; height: 18px; }
+  .route .d { display: inline; margin-left: 8px; }
+}

@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "API",
-  description: "Use LinkTools and TextArts from your own code over REST, or from an AI assistant over MCP.",
+  description: "Use highsec's tools from your own code over REST, or from an AI assistant over MCP.",
 };
 
 const MCP_URL = `${SITE_URL}/api/mcp`;
@@ -29,8 +29,8 @@ export default function ApiPage() {
     <main id="main" className="wrap tool">
       <h1>API</h1>
       <p className="lede">
-        Use LinkTools and TextArts from an AI assistant over MCP, or from your own code over REST. Both are free and
-        need no key or account.
+        Use LinkTools, TextArts and HaulingFees from an AI assistant over MCP, or from your own code over REST. Both ways are
+        free and need no key or account.
       </p>
 
       <section className="panel" aria-labelledby="mcp-h">

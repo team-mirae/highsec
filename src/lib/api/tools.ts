@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { FRAMES, SHIP_NAME_MAX, TEXT_ARTS } from "@/data/textarts";
+import {
+  COLLATERAL_LIMIT, MODES, SHIPS, SYSTEMS, TIERS, VOLUME_LIMIT, autoTier, cheaperQuote, isCollateral, isVolume,
+  parseAmount, quote, type Quote,
+} from "@/lib/eve/hauling";
 import { describePayload } from "@/lib/eve/links";
 import { MAIL_MAX, escapeText, gradientMarkup, linkMarkup, parseMarkup } from "@/lib/eve/markup";
 import { resolveInput } from "@/lib/eve/resolve";
@@ -31,6 +35,18 @@ function tool<S extends z.ZodObject>(definition: Definition<S>): Tool {
 const GROUPS = TEXT_ARTS.map((group) => group.id);
 
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i, "Use a colour such as #ffc800");
+
+const amount = (isValid: (value: number) => boolean, error: string) =>
+  z.string().trim().max(40).refine((text) => isValid(parseAmount(text)), error);
+
+const describeQuote = ({ tier, contracts, volume, collateral, fee, total }: Quote) => ({
+  ship: SHIPS[tier].name,
+  contracts,
+  volumePerContract: Math.ceil(volume),
+  collateralPerContract: Math.ceil(collateral),
+  rewardPerContract: Math.round(fee),
+  totalReward: Math.round(total),
+});
 
 export const TOOLS: Tool[] = [
   tool({
@@ -129,5 +145,41 @@ export const TOOLS: Tool[] = [
         .filter((text) => text.length <= SHIP_NAME_MAX)
         .map((text) => ({ text, length: text.length })),
     }),
+  }),
+  tool({
+    name: "hauling_fee",
+    title: "Work out a hauling fee",
+    description:
+      "Works out the reward for an Inner Circle Excavations (ICX) courier contract between Jita, Saikanen and Usi. Loads too big or too valuable for one contract are split into equal ones.",
+    input: z
+      .object({
+        from: z.enum(SYSTEMS).describe(`Where it starts: ${SYSTEMS.join(", ")}`),
+        to: z.enum(SYSTEMS).describe("Where it goes. Same choices, but not the same system"),
+        volume: amount(isVolume, `Use a volume above 0 and up to ${VOLUME_LIMIT.toLocaleString("en")}`).describe(
+          "Volume in m³, such as 500000",
+        ),
+        collateral: amount(isCollateral, `Use an amount up to ${COLLATERAL_LIMIT / 1e9}b, such as 900m`)
+          .optional()
+          .describe("Collateral in ISK, such as 900m or 1.2b. Defaults to 0"),
+        rates: z.enum(MODES).optional().describe("internal or public. Defaults to internal"),
+        ship: z.enum(TIERS).optional().describe("dst or freighter. Defaults to the one that suits the volume"),
+      })
+      .refine(({ from, to }) => from !== to, { path: ["to"], message: "Choose a different system from the start" }),
+    example: { from: "Jita", to: "Usi", volume: "750000", collateral: "1.2b" },
+    returns:
+      "ship, contracts, volumePerContract, collateralPerContract, rewardPerContract and totalReward, the sums behind them (jumps, basePrice, collateralMultiplier and extraVolumeFee), and cheaper, which is another ship or split that costs less, or null.",
+    run: ({ from, to, volume, collateral = "0", rates: mode = "internal", ship }) => {
+      const load = { mode, from, to, volume: parseAmount(volume), collateral: parseAmount(collateral) };
+      const result = quote(load, ship ?? autoTier(load.volume));
+      const cheaper = cheaperQuote(load, result);
+      return {
+        ...describeQuote(result),
+        jumps: result.jumps,
+        basePrice: result.base,
+        collateralMultiplier: result.multiplier,
+        extraVolumeFee: result.overage,
+        cheaper: cheaper ? describeQuote(cheaper) : null,
+      };
+    },
   }),
 ];
