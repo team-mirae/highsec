@@ -1,14 +1,17 @@
 "use client";
 
-import { type FormEvent, useMemo, useRef, useState } from "react";
+import { type FormEvent, type MouseEvent, useCallback, useMemo, useRef, useState } from "react";
 import { CopyButton } from "@/components/CopyButton";
-import { describePayload } from "@/lib/eve/links";
+import { CATEGORY_LABELS, type Category, describePayload } from "@/lib/eve/links";
 import { MAIL_MAX, colorTag, gradientMarkup, linkMarkup, parseMarkup, unescapeText } from "@/lib/eve/markup";
 import { type Candidate, resolveInput } from "@/lib/eve/resolve";
 import { isString, useStored } from "@/lib/storage";
 import { EvePreview } from "./EvePreview";
+import { LinkMenu } from "./LinkMenu";
 
 const SIZES = [10, 12, 14, 18, 24, 30];
+/** Matches when the text ends inside a link, or inside a link's opening tag. */
+const IN_LINK = /<(?:url|a)\b(?:(?!<\/(?:url|a)>)[\s\S])*$/i;
 const SWATCHES: [name: string, hex: string][] = [
   ["White", "#ffffff"],
   ["Grey", "#b2b2b2"],
@@ -48,6 +51,7 @@ export function LinkTools() {
   const [from, setFrom] = useState("#ffc800");
   const [to, setTo] = useState("#ff4d4d");
   const [notice, setNotice] = useState("");
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
   const request = useRef(0);
 
@@ -93,6 +97,65 @@ export function LinkTools() {
     const label = inner && !/[<>]/.test(inner) ? unescapeText(inner) : candidate.label;
     const next = linkMarkup(candidate.payload, label);
     replaceSelection(next, next.length, next.length);
+  }
+
+  const closeMenu = useCallback((refocus: boolean) => {
+    setMenu(null);
+    if (refocus) editor.current?.focus();
+  }, []);
+
+  function openFromButton(event: MouseEvent<HTMLButtonElement>) {
+    if (!selection().trim()) {
+      setNotice("Select the name to link first.");
+      return;
+    }
+    const box = event.currentTarget.getBoundingClientRect();
+    setMenu({ x: box.left, y: box.bottom + 4 });
+  }
+
+  /** With nothing selected, or with Shift held, the browser's own menu opens as usual. */
+  function openFromRightClick(event: MouseEvent) {
+    if (event.shiftKey || !selection().trim()) return;
+    event.preventDefault();
+    setMenu({ x: event.clientX, y: event.clientY });
+  }
+
+  /** Looks up the selected name and turns it into a link, keeping the text as written. */
+  async function linkSelection(category: Category) {
+    const area = editor.current;
+    if (!area) return;
+    const before = area.value;
+    const raw = selection();
+    const inner = raw.trim();
+    if (!inner || /[<>]/.test(inner)) {
+      setNotice(inner ? "A link needs plain text. Select text without tags." : "Select the name to link first.");
+      return;
+    }
+    const start = area.selectionStart + raw.indexOf(inner);
+    if (IN_LINK.test(before.slice(0, start))) {
+      setNotice("That text is already in a link.");
+      return;
+    }
+    const name = unescapeText(inner);
+    const type = CATEGORY_LABELS[category];
+    setNotice(`Looking up “${name}”…`);
+    try {
+      const results = await resolveInput(name);
+      const match = results.find((r) => r.type === type);
+      if (area.value !== before) {
+        setNotice("The text changed during the lookup. Select the name and try again.");
+      } else if (match) {
+        area.setSelectionRange(start, start + inner.length);
+        const next = linkMarkup(match.payload, name);
+        replaceSelection(next, next.length, next.length);
+      } else if (results.length > 0) {
+        setNotice(`No ${type.toLowerCase()} is called “${name}”. Found instead: ${results.map((r) => r.type).join(", ")}.`);
+      } else {
+        setNotice(`Nothing is called “${name}”. EVE only matches full names.`);
+      }
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "The lookup failed.");
+    }
   }
 
   async function find(event: FormEvent) {
@@ -180,6 +243,9 @@ export function LinkTools() {
               <option value="" disabled>Size</option>
               {SIZES.map((size) => <option key={size}>{size}</option>)}
             </select>
+            <button type="button" className="btn btn-sm" aria-haspopup="menu" aria-expanded={menu !== null} onClick={openFromButton}>
+              Link
+            </button>
           </div>
           <div className="toolbar" role="group" aria-label="Colour">
             {SWATCHES.map(([name, hex]) => (
@@ -208,10 +274,22 @@ export function LinkTools() {
             aria-label="EVE text"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Write here, or paste text copied from EVE. Select words, then choose a colour or insert a link."
+            onContextMenu={openFromRightClick}
+            placeholder="Write here, or paste text copied from EVE. Select words, then choose a colour, or right-click to link them."
             rows={12}
             spellCheck={false}
           />
+          {menu && (
+            <LinkMenu
+              x={menu.x}
+              y={menu.y}
+              onClose={closeMenu}
+              onPick={(category) => {
+                closeMenu(true);
+                void linkSelection(category);
+              }}
+            />
+          )}
           <p className={text.length > MAIL_MAX ? "warn" : "hint"} role="status">
             {notice ||
               (text.length > MAIL_MAX
